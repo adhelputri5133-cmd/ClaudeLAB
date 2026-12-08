@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6B 15 分鐘內確認率僅 59.3%，落後全院 20.6 個百分點｜危急值通報時效分析</title>
+<style>
+:root { --ink:#1f2933; --muted:#616e7c; --line:#e4e7eb; --bg:#f7f8fa;
+        --good:#2f855a; --warn:#c05621; --bar:#3b6ea5; --bar-bg:#e6edf5; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+       color:var(--ink); background:var(--bg); line-height:1.6; }
+main { max-width:960px; margin:0 auto; padding:32px 24px 48px; }
+.kicker { margin:0 0 4px; color:var(--muted); font-size:14px; letter-spacing:.05em; }
+h1 { font-size:26px; margin:0 0 8px; line-height:1.4; }
+.lede { margin:0 0 12px; font-size:16px; }
+table.clean td:nth-child(3), table.clean th:nth-child(3) { text-align:left; color:var(--muted); }
+h2 { font-size:19px; margin:36px 0 12px; }
+.meta { color:var(--muted); font-size:14px; margin:0; }
+.demo { display:inline-block; margin-top:10px; padding:2px 10px; border-radius:4px;
+        background:#fff4e5; color:var(--warn); font-size:13px; }
+.cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:24px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
+.card .label { color:var(--muted); font-size:13px; }
+.card .value { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; }
+.card .sub { color:var(--muted); font-size:13px; }
+.card.alert { border-color:var(--warn); background:#fffaf5; }
+.card.alert .value { color:var(--warn); }
+table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line);
+        border-radius:8px; overflow:hidden; font-variant-numeric:tabular-nums; }
+th, td { padding:10px 12px; text-align:right; border-bottom:1px solid var(--line); font-size:14px; }
+th { background:#f0f2f5; color:var(--muted); font-weight:600; }
+th:first-child, td:first-child { text-align:left; }
+tr:last-child td { border-bottom:none; }
+tr.total td { font-weight:700; background:#f7f8fa; }
+td.rate { width:260px; }
+.bar { display:flex; align-items:center; gap:8px; justify-content:flex-end; }
+.bar .track { position:relative; width:150px; height:10px; background:var(--bar-bg); border-radius:5px; }
+.bar .fill { position:absolute; left:0; top:0; bottom:0; background:var(--bar); border-radius:5px; }
+.bar .ref { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); }
+.below td:first-child::after { content:"低於全院"; margin-left:8px; padding:1px 6px; border-radius:4px;
+        background:#fff4e5; color:var(--warn); font-size:12px; font-weight:400; }
+.unack { color:var(--warn); font-weight:700; }
+.ref-line { margin:12px 0 0; padding:8px 14px; background:#fff; border:1px dashed var(--line);
+        border-radius:6px; color:var(--muted); font-size:14px; }
+.rules { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px 20px; font-size:14px; }
+.rules li { margin:4px 0; }
+footer { margin-top:32px; color:var(--muted); font-size:12px; }
+@media (max-width:720px) { .cards { grid-template-columns:repeat(2,1fr); } td.rate { width:auto; } }
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">危急值 15 分鐘內確認率</p>
+<h1>6B 15 分鐘內確認率僅 59.3%，落後全院 20.6 個百分點</h1>
+<p class="lede">全院 79.9%；其餘 7 個病房介於 79.4%–84.6%。另有 24 筆始終未確認，7A 最多（7 筆）。</p>
+<p class="meta">資料期間 2026-09-01 至 2026-11-30　｜　資料來源 data/critical_alerts.csv　｜　產生時間 2026-12-08 11:05</p>
+<span class="demo">虛構示範資料，非院內真實資料</span>
+
+<section class="cards">
+  <div class="card"><div class="label">已確認筆數（分母）</div><div class="value">1,476</div>
+    <div class="sub">總通報 1,500 筆（原始 1,500，排除 0）</div></div>
+  <div class="card"><div class="label">15 分鐘內確認</div><div class="value">1,180</div>
+    <div class="sub">逾時確認 296 筆</div></div>
+  <div class="card"><div class="label">全院 15 分鐘內確認率</div><div class="value">79.9%</div>
+    <div class="sub">1,180 / 1,476</div></div>
+  <div class="card alert"><div class="label">未確認（無確認時間）</div><div class="value">24</div>
+    <div class="sub">不計入分子分母，另列</div></div>
+</section>
+<p class="ref-line">註：若將未確認視為未達標，全院確認率為 <strong>78.7%</strong>（1,180 / 1,500）。</p>
+
+<h2>8 個病房中有 2 個低於全院，6B 最低</h2>
+<p class="meta">依確認率由低到高排列。長條中的黑線為全院確認率 79.9%。</p>
+<table>
+<thead><tr><th>病房</th><th>通報數</th><th>已確認</th><th>15 分鐘內確認</th><th>確認率</th><th>逾時確認</th><th>未確認</th></tr></thead>
+<tbody>
+<tr class="below"><td>6B</td><td>128</td><td>123</td><td>73</td><td class="rate"><div class="bar"><span>59.3%</span><span class="track"><span class="fill" style="width:59.3%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>50</td><td><span class="unack">5</span></td></tr>
+<tr class="below"><td>ICU</td><td>250</td><td>248</td><td>197</td><td class="rate"><div class="bar"><span>79.4%</span><span class="track"><span class="fill" style="width:79.4%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>51</td><td><span class="unack">2</span></td></tr>
+<tr><td>8A</td><td>143</td><td>140</td><td>112</td><td class="rate"><div class="bar"><span>80.0%</span><span class="track"><span class="fill" style="width:80.0%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>28</td><td><span class="unack">3</span></td></tr>
+<tr><td>5B</td><td>201</td><td>199</td><td>160</td><td class="rate"><div class="bar"><span>80.4%</span><span class="track"><span class="fill" style="width:80.4%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>39</td><td><span class="unack">2</span></td></tr>
+<tr><td>5A</td><td>214</td><td>213</td><td>174</td><td class="rate"><div class="bar"><span>81.7%</span><span class="track"><span class="fill" style="width:81.7%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>39</td><td><span class="unack">1</span></td></tr>
+<tr><td>7A</td><td>161</td><td>154</td><td>127</td><td class="rate"><div class="bar"><span>82.5%</span><span class="track"><span class="fill" style="width:82.5%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>27</td><td><span class="unack">7</span></td></tr>
+<tr><td>6A</td><td>202</td><td>198</td><td>167</td><td class="rate"><div class="bar"><span>84.3%</span><span class="track"><span class="fill" style="width:84.3%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>31</td><td><span class="unack">4</span></td></tr>
+<tr><td>急診</td><td>201</td><td>201</td><td>170</td><td class="rate"><div class="bar"><span>84.6%</span><span class="track"><span class="fill" style="width:84.6%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>31</td><td>0</td></tr>
+<tr class="total"><td>全院</td><td>1500</td><td>1476</td><td>1180</td><td class="rate"><div class="bar"><span>79.9%</span><span class="track"><span class="fill" style="width:79.9%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>296</td><td>24</td></tr>
+</tbody>
+</table>
+
+<h2>資料清理紀錄</h2>
+<p class="meta">原始 1,500 筆經檢查沒有異常資料，1,500 筆全數納入計算。</p>
+<table class="clean">
+<thead><tr><th>項目</th><th>筆數</th><th>處理方式</th></tr></thead>
+<tbody>
+<tr><td>原始資料</td><td>1,500</td><td>data/critical_alerts.csv 全部列數</td></tr>
+<tr><td>重複的通報編號（alert_id）</td><td><span>0</span></td><td>保留第一次出現的那筆，其餘排除</td></tr>
+<tr><td>通報時間空白或格式錯誤</td><td><span>0</span></td><td>無法計算時間差，排除</td></tr>
+<tr><td>確認時間早於通報時間</td><td><span>0</span></td><td>時間邏輯錯誤，排除</td></tr>
+<tr class="total"><td>納入計算</td><td>1,500</td><td>其中已確認的通報為確認率的分母，未確認另列</td></tr>
+</tbody>
+</table>
+
+<h2>計算規則</h2>
+<ul class="rules">
+  <li>確認率 = 15 分鐘內確認筆數 ÷ <strong>已確認筆數</strong>（清理後的資料，見上方資料清理紀錄）。</li>
+  <li>「15 分鐘內」指 reported_at 至 acknowledged_at ≤ 15 分鐘（<strong>含剛好 15 分鐘</strong>）。時間記錄到分鐘。</li>
+  <li>acknowledged_at 為空值視為<strong>未確認</strong>：<strong>不計入分子與分母</strong>，單獨列出筆數。</li>
+  <li>參考值「若將未確認視為未達標」= 15 分鐘內確認筆數 ÷ 總通報筆數，只列全院、只供對照，不是本報告的主指標。</li>
+  <li>逾時確認 = 有確認時間但超過 15 分鐘。每列「15 分鐘內確認 + 逾時確認 = 已確認」，「已確認 + 未確認 = 通報數」。</li>
+</ul>
+
+<footer>D4 危急值通報時效分析｜US-1 15 分鐘內確認率</footer>
+</main>
+</body>
+</html>
