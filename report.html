@@ -46,6 +46,18 @@ td.rate { width:260px; }
 .rules { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px 20px; font-size:14px; }
 .rules li { margin:4px 0; }
 footer { margin-top:32px; color:var(--muted); font-size:12px; }
+figure.chart { margin:0 0 16px; padding:20px; background:#fff; border:1px solid var(--line); border-radius:8px; }
+.shift-chart { width:100%; height:auto; display:block; font-family:inherit; }
+.shift-chart .c-title { font-size:18px; font-weight:700; fill:var(--ink); }
+.shift-chart .c-sub { font-size:13px; fill:var(--muted); }
+.shift-chart .c-panel { font-size:14px; font-weight:600; fill:var(--ink); }
+.shift-chart .c-label { font-size:14px; fill:var(--ink); }
+.shift-chart .c-value { font-size:14px; font-weight:600; fill:var(--ink); font-variant-numeric:tabular-nums; }
+.shift-chart .c-axis { stroke:#9aa5b1; stroke-width:1; }
+.shift-chart .c-bar { fill:#9fb3c8; }
+.shift-chart .c-bar.worst { fill:var(--warn); }
+.shift-chart .c-hit { fill:transparent; }
+.shift-chart g:hover .c-hit { fill:#f0f4f8; }
 @media (max-width:720px) { .cards { grid-template-columns:repeat(2,1fr); } td.rate { width:auto; } }
 </style>
 </head>
@@ -54,7 +66,7 @@ footer { margin-top:32px; color:var(--muted); font-size:12px; }
 <p class="kicker">危急值 15 分鐘內確認率</p>
 <h1>6B 15 分鐘內確認率僅 59.3%，落後全院 20.6 個百分點</h1>
 <p class="lede">全院 79.9%；其餘 7 個病房介於 79.4%–84.6%。另有 24 筆始終未確認，7A 最多（7 筆）。</p>
-<p class="meta">資料期間 2026-09-01 至 2026-11-30　｜　資料來源 data/critical_alerts.csv　｜　產生時間 2026-12-08 11:05</p>
+<p class="meta">資料期間 2026-09-01 至 2026-11-30　｜　資料來源 data/critical_alerts.csv　｜　產生時間 2026-12-08 13:58</p>
 <span class="demo">虛構示範資料，非院內真實資料</span>
 
 <section class="cards">
@@ -86,6 +98,46 @@ footer { margin-top:32px; color:var(--muted); font-size:12px; }
 </tbody>
 </table>
 
+<h2>班別差異：三班 15 分鐘內確認率與確認時間中位數</h2>
+<figure class="chart">
+<svg class="shift-chart" viewBox="0 0 760 230" role="img" aria-labelledby="shift-chart-title" xmlns="http://www.w3.org/2000/svg">
+<text id="shift-chart-title" x="0" y="26" class="c-title">大夜班確認時效最差，白班確認率最高</text>
+<text x="0" y="52" class="c-sub">左右兩圖的班別順序相同；橘色為確認率最低的班。確認率的分母為已確認筆數，未確認不計入。</text>
+<text x="0" y="82" class="c-panel">15 分鐘內確認率（越高越好）</text>
+<line x1="64" y1="92" x2="64" y2="222" class="c-axis"/>
+<text x="390" y="82" class="c-panel">確認時間中位數（越短越好）</text>
+<line x1="454" y1="92" x2="454" y2="222" class="c-axis"/>
+<g><title>白班：15 分鐘內確認率 89.8%（441/491），中位數 7 分，未確認 9 筆</title><rect x="0" y="90" width="354" height="34" class="c-hit"/><text x="0" y="112.0" class="c-label">白班</text>
+<path d="M64.0,96.0 h193.6 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-193.6 z" class="c-bar"/>
+<text x="267.6" y="112.0" class="c-value">89.8%</text></g>
+<g><title>白班：15 分鐘內確認率 89.8%（441/491），中位數 7 分，未確認 9 筆</title><rect x="390" y="90" width="354" height="34" class="c-hit"/><text x="390" y="112.0" class="c-label">白班</text>
+<path d="M454.0,96.0 h98.7 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-98.7 z" class="c-bar"/>
+<text x="562.7" y="112.0" class="c-value">7 分</text></g>
+<g><title>小夜班：15 分鐘內確認率 88.5%（455/514），中位數 7 分，未確認 7 筆</title><rect x="0" y="140" width="354" height="34" class="c-hit"/><text x="0" y="162.0" class="c-label">小夜班</text>
+<path d="M64.0,146.0 h190.7 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-190.7 z" class="c-bar"/>
+<text x="264.7" y="162.0" class="c-value">88.5%</text></g>
+<g><title>小夜班：15 分鐘內確認率 88.5%（455/514），中位數 7 分，未確認 7 筆</title><rect x="390" y="140" width="354" height="34" class="c-hit"/><text x="390" y="162.0" class="c-label">小夜班</text>
+<path d="M454.0,146.0 h98.7 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-98.7 z" class="c-bar"/>
+<text x="562.7" y="162.0" class="c-value">7 分</text></g>
+<g><title>大夜班：15 分鐘內確認率 60.3%（284/471），中位數 13 分，未確認 8 筆</title><rect x="0" y="190" width="354" height="34" class="c-hit"/><text x="0" y="212.0" class="c-label">大夜班</text>
+<path d="M64.0,196.0 h128.7 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-128.7 z" class="c-bar worst"/>
+<text x="202.7" y="212.0" class="c-value">60.3%</text></g>
+<g><title>大夜班：15 分鐘內確認率 60.3%（284/471），中位數 13 分，未確認 8 筆</title><rect x="390" y="190" width="354" height="34" class="c-hit"/><text x="390" y="212.0" class="c-label">大夜班</text>
+<path d="M454.0,196.0 h186.7 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-186.7 z" class="c-bar worst"/>
+<text x="650.7" y="212.0" class="c-value">13 分</text></g>
+</svg>
+</figure>
+<table>
+<thead><tr><th>班別</th><th>通報數</th><th>已確認</th><th>15 分鐘內確認</th><th>15 分鐘內確認率</th><th>確認時間中位數</th><th>未確認</th></tr></thead>
+<tbody>
+<tr><td>白班</td><td>500</td><td>491</td><td>441</td><td>89.8%</td><td>7 分</td><td><span class="unack">9</span></td></tr>
+<tr><td>小夜班</td><td>521</td><td>514</td><td>455</td><td>88.5%</td><td>7 分</td><td><span class="unack">7</span></td></tr>
+<tr><td>大夜班</td><td>479</td><td>471</td><td>284</td><td>60.3%</td><td>13 分</td><td><span class="unack">8</span></td></tr>
+</tbody>
+</table>
+<p class="meta" style="margin-top:8px">標題以 15 分鐘內確認率為主要判斷依據；只有兩班確認率差異 &lt; 1% 且中位數相同時才寫「持平」。
+中位數只取已確認通報的確認分鐘數。</p>
+
 <h2>資料清理紀錄</h2>
 <p class="meta">原始 1,500 筆經檢查沒有異常資料，1,500 筆全數納入計算。</p>
 <table class="clean">
@@ -108,7 +160,7 @@ footer { margin-top:32px; color:var(--muted); font-size:12px; }
   <li>逾時確認 = 有確認時間但超過 15 分鐘。每列「15 分鐘內確認 + 逾時確認 = 已確認」，「已確認 + 未確認 = 通報數」。</li>
 </ul>
 
-<footer>D4 危急值通報時效分析｜US-1 15 分鐘內確認率</footer>
+<footer>D4 危急值通報時效分析｜US-1 15 分鐘內確認率｜US-2 班別差異</footer>
 </main>
 </body>
 </html>
