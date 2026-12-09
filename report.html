@@ -45,6 +45,10 @@ td.rate { width:260px; }
         border-radius:6px; color:var(--muted); font-size:14px; }
 .rules { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px 20px; font-size:14px; }
 .rules li { margin:4px 0; }
+h3 { font-size:16px; margin:24px 0 8px; }
+.id-list { display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin:0 0 8px; padding:0; }
+.id-list li { padding:4px 10px; background:#fff; border:1px solid var(--warn); border-radius:4px;
+        color:var(--warn); font-variant-numeric:tabular-nums; font-size:14px; }
 footer { margin-top:32px; color:var(--muted); font-size:12px; }
 figure.chart { margin:0 0 16px; padding:20px; background:#fff; border:1px solid var(--line); border-radius:8px; }
 .shift-chart { width:100%; height:auto; display:block; font-family:inherit; }
@@ -58,6 +62,22 @@ figure.chart { margin:0 0 16px; padding:20px; background:#fff; border:1px solid 
 .shift-chart .c-bar.worst { fill:var(--warn); }
 .shift-chart .c-hit { fill:transparent; }
 .shift-chart g:hover .c-hit { fill:#f0f4f8; }
+.month-alert { margin:0 0 12px; padding:10px 14px; background:#fffaf5; border-left:4px solid var(--warn);
+        border-radius:4px; font-size:15px; }
+.month-alert strong { color:var(--warn); }
+table.month-table td.drop { background:#fff4e5; color:var(--warn); font-weight:700; }
+.drop-tag { margin-left:8px; padding:1px 6px; border-radius:4px; background:var(--warn); color:#fff;
+        font-size:12px; font-weight:600; }
+.month-chart { width:100%; height:auto; display:block; font-family:inherit; }
+.month-chart .c-title { font-size:18px; font-weight:700; fill:var(--ink); }
+.month-chart .c-sub { font-size:13px; fill:var(--muted); }
+.month-chart .c-grid { stroke:var(--line); stroke-width:1; }
+.month-chart .c-tick { font-size:13px; fill:var(--muted); font-variant-numeric:tabular-nums; }
+.month-chart .c-axis-title { font-size:13px; fill:var(--muted); }
+.month-chart .c-label { font-size:13px; fill:var(--ink); }
+.month-chart .c-dot { stroke:#fff; stroke-width:2; }
+.month-chart .c-drop-ring { fill:none; stroke:var(--warn); stroke-width:2.5; }
+.month-chart .series:hover polyline { stroke-width:3.5; }
 @media (max-width:720px) { .cards { grid-template-columns:repeat(2,1fr); } td.rate { width:auto; } }
 </style>
 </head>
@@ -66,7 +86,7 @@ figure.chart { margin:0 0 16px; padding:20px; background:#fff; border:1px solid 
 <p class="kicker">危急值 15 分鐘內確認率</p>
 <h1>6B 15 分鐘內確認率僅 59.3%，落後全院 20.6 個百分點</h1>
 <p class="lede">全院 79.9%；其餘 7 個病房介於 79.4%–84.6%。另有 24 筆始終未確認，7A 最多（7 筆）。</p>
-<p class="meta">資料期間 2026-09-01 至 2026-11-30　｜　資料來源 data/critical_alerts.csv　｜　產生時間 2026-12-08 13:58</p>
+<p class="meta">資料期間 2026-09-01 至 2026-11-30　｜　資料來源 data/critical_alerts.csv　｜　產生時間 2026-12-09 11:05</p>
 <span class="demo">虛構示範資料，非院內真實資料</span>
 
 <section class="cards">
@@ -138,6 +158,151 @@ figure.chart { margin:0 0 16px; padding:20px; background:#fff; border:1px solid 
 <p class="meta" style="margin-top:8px">標題以 15 分鐘內確認率為主要判斷依據；只有兩班確認率差異 &lt; 1% 且中位數相同時才寫「持平」。
 中位數只取已確認通報的確認分鐘數。</p>
 
+<h2>最需改善的病房×項目：6B×NA 確認率最低（54.5%）</h2>
+<p class="meta">依病房×項目分組，15 分鐘內確認率由低到高列出前 3 名。</p>
+<table>
+<thead><tr><th>名次</th><th>病房</th><th>項目</th><th>確認率</th><th>總筆數</th><th>15 分鐘內 / 已確認</th><th>未確認</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>6B</td><td>NA</td><td>54.5%</td><td>23</td><td>12 / 22</td><td><span class="unack">1</span></td></tr>
+<tr><td>2</td><td>6B</td><td>K</td><td>59.3%</td><td>27</td><td>16 / 27</td><td>0</td></tr>
+<tr><td>3</td><td>6B</td><td>GLU</td><td>61.5%</td><td>41</td><td>24 / 39</td><td><span class="unack">2</span></td></tr>
+</tbody>
+</table>
+<p class="ref-line">註：共有 4 組因筆數不足 15 筆未列入排名（門檻看總通報筆數，含未確認；確認率分母只算已確認）。</p>
+
+<h2>升級通報首通電話：全院中位數 22 分，大夜班最慢（25 分）</h2>
+<p class="meta">資料來源 data/alert_calls.csv，以 alert_id 對應通報。只看升級通報（escalated=Y）；
+首通電話為時間最早的一通有效電話，不論接通或未接，計算距通報的分鐘數。</p>
+
+<h3>電話紀錄清理</h3>
+<p class="meta">原始 502 筆，排除 15 筆，以 487 筆有效電話計算。</p>
+<table class="clean">
+<thead><tr><th>排除原因</th><th>筆數</th><th>處理方式</th></tr></thead>
+<tbody>
+<tr><td>重複的電話編號（call_id）</td><td><span class="unack">6</span></td><td>保留第一筆，其餘排除</td></tr>
+<tr><td>通話時間空白或格式錯誤</td><td><span>0</span></td><td>無法計算時間差，排除</td></tr>
+<tr><td>找不到對應通報之電話紀錄</td><td><span class="unack">5</span></td><td>資料不一致，無法串接，排除</td></tr>
+<tr><td>電話早於通報時間</td><td><span class="unack">4</span></td><td>無效紀錄，排除</td></tr>
+<tr class="total"><td>有效電話</td><td>487</td><td>用於首通電話計算</td></tr>
+</tbody>
+</table>
+
+<h3>首通電話距通報分鐘數（中位數）</h3>
+<table>
+<thead><tr><th>班別</th><th>有有效電話的升級通報</th><th>首通電話中位數</th></tr></thead>
+<tbody>
+<tr class="total"><td>全院</td><td>287</td><td>22 分</td></tr>
+<tr><td>白班</td><td>46</td><td>18 分</td></tr>
+<tr><td>小夜班</td><td>59</td><td>18 分</td></tr>
+<tr><td>大夜班</td><td>182</td><td>25 分</td></tr>
+</tbody>
+</table>
+
+<h3>有升級卻無有效電話紀錄：9 筆（供單位追查）</h3>
+<ul class="id-list"><li>CA00016</li><li>CA00241</li><li>CA00369</li><li>CA00372</li><li>CA00600</li><li>CA00661</li><li>CA00722</li><li>CA01088</li><li>CA01100</li></ul>
+<p class="meta">包含完全沒有電話紀錄，以及只有無效電話（早於通報時間）的通報。</p>
+
+<h2>月趨勢示警：5 個單位確認率較前月下降 ≥ 5 個百分點，6B 10 月降幅最大（−13.6 點）</h2>
+<p class="month-alert">示警單位：10 月 <strong>6B</strong>（67.4% → 53.8%，下降 13.6 個百分點）、<strong>7A</strong>（88.9% → 81.8%，下降 7.1 個百分點）、<strong>急診</strong>（90.2% → 81.8%，下降 8.3 個百分點）；11 月 <strong>5B</strong>（85.5% → 76.9%，下降 8.6 個百分點）、<strong>6A</strong>（88.5% → 83.1%，下降 5.4 個百分點）。</p>
+<figure class="chart">
+<svg class="month-chart" viewBox="0 0 760 380" role="img" aria-labelledby="month-chart-title" xmlns="http://www.w3.org/2000/svg">
+<text id="month-chart-title" x="0" y="22" class="c-title">各單位 15 分鐘內確認率月趨勢</text>
+<text x="0" y="42" class="c-sub">橘色外圈 = 較前月下降 ≥ 5 個百分點。分母為已確認筆數。</text>
+<line x1="64" y1="332.0" x2="650" y2="332.0" class="c-grid"/>
+<text x="56" y="336.0" class="c-tick" text-anchor="end">50%</text>
+<line x1="64" y1="276.8" x2="650" y2="276.8" class="c-grid"/>
+<text x="56" y="280.8" class="c-tick" text-anchor="end">60%</text>
+<line x1="64" y1="221.6" x2="650" y2="221.6" class="c-grid"/>
+<text x="56" y="225.6" class="c-tick" text-anchor="end">70%</text>
+<line x1="64" y1="166.4" x2="650" y2="166.4" class="c-grid"/>
+<text x="56" y="170.4" class="c-tick" text-anchor="end">80%</text>
+<line x1="64" y1="111.2" x2="650" y2="111.2" class="c-grid"/>
+<text x="56" y="115.2" class="c-tick" text-anchor="end">90%</text>
+<line x1="64" y1="56.0" x2="650" y2="56.0" class="c-grid"/>
+<text x="56" y="60.0" class="c-tick" text-anchor="end">100%</text>
+<text x="14" y="194.0" class="c-axis-title" text-anchor="middle" transform="rotate(-90 14 194.0)">確認率</text>
+<text x="64.0" y="356" class="c-tick" text-anchor="middle">9 月</text>
+<text x="357.0" y="356" class="c-tick" text-anchor="middle">10 月</text>
+<text x="650.0" y="356" class="c-tick" text-anchor="middle">11 月</text>
+<g class="series"><polyline points="64.0,166.4 357.0,145.3 650.0,158.5" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="166.4" r="4.5" fill="#257de0" class="c-dot"><title>5A 9 月：80.0%（60/75）</title></circle>
+<circle cx="357.0" cy="145.3" r="4.5" fill="#257de0" class="c-dot"><title>5A 10 月：83.8%（57/68）</title></circle>
+<circle cx="650.0" cy="158.5" r="4.5" fill="#257de0" class="c-dot"><title>5A 11 月：81.4%（57/70）</title></circle>
+</g>
+<g class="series"><polyline points="64.0,174.9 357.0,136.0 650.0,183.4" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="174.9" r="4.5" fill="#f47230" class="c-dot"><title>5B 9 月：78.5%（51/65）</title></circle>
+<circle cx="357.0" cy="136.0" r="4.5" fill="#f47230" class="c-dot"><title>5B 10 月：85.5%（59/69）</title></circle>
+<circle cx="650.0" cy="183.4" r="9" class="c-drop-ring"/>
+<circle cx="650.0" cy="183.4" r="4.5" fill="#f47230" class="c-dot"><title>5B 11 月：76.9%（50/65），較前月下降 ≥ 5 個百分點</title></circle>
+</g>
+<g class="series"><polyline points="64.0,155.7 357.0,119.3 650.0,149.4" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="155.7" r="4.5" fill="#00b894" class="c-dot"><title>6A 9 月：81.9%（59/72）</title></circle>
+<circle cx="357.0" cy="119.3" r="4.5" fill="#00b894" class="c-dot"><title>6A 10 月：88.5%（54/61）</title></circle>
+<circle cx="650.0" cy="149.4" r="9" class="c-drop-ring"/>
+<circle cx="650.0" cy="149.4" r="4.5" fill="#00b894" class="c-dot"><title>6A 11 月：83.1%（54/65），較前月下降 ≥ 5 個百分點</title></circle>
+</g>
+<g class="series"><polyline points="64.0,235.7 357.0,310.8 650.0,298.3" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="235.7" r="4.5" fill="#f2a600" class="c-dot"><title>6B 9 月：67.4%（29/43）</title></circle>
+<circle cx="357.0" cy="310.8" r="9" class="c-drop-ring"/>
+<circle cx="357.0" cy="310.8" r="4.5" fill="#f2a600" class="c-dot"><title>6B 10 月：53.8%（21/39），較前月下降 ≥ 5 個百分點</title></circle>
+<circle cx="650.0" cy="298.3" r="4.5" fill="#f2a600" class="c-dot"><title>6B 11 月：56.1%（23/41）</title></circle>
+</g>
+<g class="series"><polyline points="64.0,117.3 357.0,156.4 650.0,178.7" fill="none" stroke="#ee7fac" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="117.3" r="4.5" fill="#ee7fac" class="c-dot"><title>7A 9 月：88.9%（40/45）</title></circle>
+<circle cx="357.0" cy="156.4" r="9" class="c-drop-ring"/>
+<circle cx="357.0" cy="156.4" r="4.5" fill="#ee7fac" class="c-dot"><title>7A 10 月：81.8%（45/55），較前月下降 ≥ 5 個百分點</title></circle>
+<circle cx="650.0" cy="178.7" r="4.5" fill="#ee7fac" class="c-dot"><title>7A 11 月：77.8%（42/54）</title></circle>
+</g>
+<g class="series"><polyline points="64.0,188.5 357.0,143.8 650.0,164.0" fill="none" stroke="#008a17" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="188.5" r="4.5" fill="#008a17" class="c-dot"><title>8A 9 月：76.0%（38/50）</title></circle>
+<circle cx="357.0" cy="143.8" r="4.5" fill="#008a17" class="c-dot"><title>8A 10 月：84.1%（37/44）</title></circle>
+<circle cx="650.0" cy="164.0" r="4.5" fill="#008a17" class="c-dot"><title>8A 11 月：80.4%（37/46）</title></circle>
+</g>
+<g class="series"><polyline points="64.0,194.0 357.0,154.6 650.0,157.7" fill="none" stroke="#6a4ce2" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="194.0" r="4.5" fill="#6a4ce2" class="c-dot"><title>ICU 9 月：75.0%（66/88）</title></circle>
+<circle cx="357.0" cy="154.6" r="4.5" fill="#6a4ce2" class="c-dot"><title>ICU 10 月：82.1%（69/84）</title></circle>
+<circle cx="650.0" cy="157.7" r="4.5" fill="#6a4ce2" class="c-dot"><title>ICU 11 月：81.6%（62/76）</title></circle>
+</g>
+<g class="series"><polyline points="64.0,110.3 357.0,156.4 650.0,153.0" fill="none" stroke="#ec4647" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="110.3" r="4.5" fill="#ec4647" class="c-dot"><title>急診 9 月：90.2%（55/61）</title></circle>
+<circle cx="357.0" cy="156.4" r="9" class="c-drop-ring"/>
+<circle cx="357.0" cy="156.4" r="4.5" fill="#ec4647" class="c-dot"><title>急診 10 月：81.8%（54/66），較前月下降 ≥ 5 個百分點</title></circle>
+<circle cx="650.0" cy="153.0" r="4.5" fill="#ec4647" class="c-dot"><title>急診 11 月：82.4%（61/74）</title></circle>
+</g>
+<line x1="660.0" y1="149.4" x2="672.0" y2="149.4" stroke="#00b894" stroke-width="2"/>
+<text x="677.0" y="153.4" class="c-label">6A</text>
+<line x1="660.0" y1="164.4" x2="672.0" y2="164.4" stroke="#ec4647" stroke-width="2"/>
+<text x="677.0" y="168.4" class="c-label">急診</text>
+<line x1="660.0" y1="179.4" x2="672.0" y2="179.4" stroke="#6a4ce2" stroke-width="2"/>
+<text x="677.0" y="183.4" class="c-label">ICU</text>
+<line x1="660.0" y1="194.4" x2="672.0" y2="194.4" stroke="#257de0" stroke-width="2"/>
+<text x="677.0" y="198.4" class="c-label">5A</text>
+<line x1="660.0" y1="209.4" x2="672.0" y2="209.4" stroke="#008a17" stroke-width="2"/>
+<text x="677.0" y="213.4" class="c-label">8A</text>
+<line x1="660.0" y1="224.4" x2="672.0" y2="224.4" stroke="#ee7fac" stroke-width="2"/>
+<text x="677.0" y="228.4" class="c-label">7A</text>
+<line x1="660.0" y1="239.4" x2="672.0" y2="239.4" stroke="#f47230" stroke-width="2"/>
+<text x="677.0" y="243.4" class="c-label">5B</text>
+<line x1="660.0" y1="298.3" x2="672.0" y2="298.3" stroke="#f2a600" stroke-width="2"/>
+<text x="677.0" y="302.3" class="c-label">6B</text>
+</svg>
+</figure>
+<table class="month-table">
+<thead><tr><th>單位</th><th>9 月</th><th>10 月</th><th>11 月</th></tr></thead>
+<tbody>
+<tr><td>5A</td><td>80.0%</td><td>83.8%</td><td>81.4%</td></tr>
+<tr><td>5B</td><td>78.5%</td><td>85.5%</td><td class="drop" title="較前月 85.5% 下降">76.9%<span class="drop-tag">▼ 8.6 點</span></td></tr>
+<tr><td>6A</td><td>81.9%</td><td>88.5%</td><td class="drop" title="較前月 88.5% 下降">83.1%<span class="drop-tag">▼ 5.4 點</span></td></tr>
+<tr><td>6B</td><td>67.4%</td><td class="drop" title="較前月 67.4% 下降">53.8%<span class="drop-tag">▼ 13.6 點</span></td><td>56.1%</td></tr>
+<tr><td>7A</td><td>88.9%</td><td class="drop" title="較前月 88.9% 下降">81.8%<span class="drop-tag">▼ 7.1 點</span></td><td>77.8%</td></tr>
+<tr><td>8A</td><td>76.0%</td><td>84.1%</td><td>80.4%</td></tr>
+<tr><td>ICU</td><td>75.0%</td><td>82.1%</td><td>81.6%</td></tr>
+<tr><td>急診</td><td>90.2%</td><td class="drop" title="較前月 90.2% 下降">81.8%<span class="drop-tag">▼ 8.3 點</span></td><td>82.4%</td></tr>
+</tbody>
+</table>
+<p class="meta" style="margin-top:8px">月份依通報時間（reported_at）歸屬；確認率口徑同全院（≤ 15 分鐘達標，分母排除未確認）。
+橘底格為較前月下降 ≥ 5 個百分點（含剛好 5 點）；第一個月沒有前月可比，不示警。</p>
+
 <h2>資料清理紀錄</h2>
 <p class="meta">原始 1,500 筆經檢查沒有異常資料，1,500 筆全數納入計算。</p>
 <table class="clean">
@@ -160,7 +325,7 @@ figure.chart { margin:0 0 16px; padding:20px; background:#fff; border:1px solid 
   <li>逾時確認 = 有確認時間但超過 15 分鐘。每列「15 分鐘內確認 + 逾時確認 = 已確認」，「已確認 + 未確認 = 通報數」。</li>
 </ul>
 
-<footer>D4 危急值通報時效分析｜US-1 15 分鐘內確認率｜US-2 班別差異</footer>
+<footer>D4 危急值通報時效分析｜US-1 15 分鐘內確認率｜US-2 班別差異｜US-3 最需改善的病房×項目｜US-4 升級電話追蹤｜US-5 月趨勢示警</footer>
 </main>
 </body>
 </html>
