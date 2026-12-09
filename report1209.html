@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6B 15 分鐘內確認率僅 59.3%，落後全院 20.6 個百分點｜危急值通報時效分析</title>
+<style>
+:root { --ink:#1f2933; --muted:#616e7c; --line:#e4e7eb; --bg:#f7f8fa;
+        --good:#2f855a; --warn:#c05621; --bar:#3b6ea5; --bar-bg:#e6edf5; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",sans-serif;
+       color:var(--ink); background:var(--bg); line-height:1.6; }
+main { max-width:960px; margin:0 auto; padding:32px 24px 48px; }
+.kicker { margin:0 0 4px; color:var(--muted); font-size:14px; letter-spacing:.05em; }
+h1 { font-size:26px; margin:0 0 8px; line-height:1.4; }
+.lede { margin:0 0 12px; font-size:16px; }
+table.clean td:nth-child(3), table.clean th:nth-child(3) { text-align:left; color:var(--muted); }
+h2 { font-size:19px; margin:36px 0 12px; }
+.meta { color:var(--muted); font-size:14px; margin:0; }
+.demo { display:inline-block; margin-top:10px; padding:2px 10px; border-radius:4px;
+        background:#fff4e5; color:var(--warn); font-size:13px; }
+.cards { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:24px; }
+.card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; }
+.card .label { color:var(--muted); font-size:13px; }
+.card .value { font-size:28px; font-weight:700; font-variant-numeric:tabular-nums; }
+.card .sub { color:var(--muted); font-size:13px; }
+.card.alert { border-color:var(--warn); background:#fffaf5; }
+.card.alert .value { color:var(--warn); }
+table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--line);
+        border-radius:8px; overflow:hidden; font-variant-numeric:tabular-nums; }
+th, td { padding:10px 12px; text-align:right; border-bottom:1px solid var(--line); font-size:14px; }
+th { background:#f0f2f5; color:var(--muted); font-weight:600; }
+th:first-child, td:first-child { text-align:left; }
+tr:last-child td { border-bottom:none; }
+tr.total td { font-weight:700; background:#f7f8fa; }
+td.rate { width:260px; }
+.bar { display:flex; align-items:center; gap:8px; justify-content:flex-end; }
+.bar .track { position:relative; width:150px; height:10px; background:var(--bar-bg); border-radius:5px; }
+.bar .fill { position:absolute; left:0; top:0; bottom:0; background:var(--bar); border-radius:5px; }
+.bar .ref { position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--ink); }
+.below td:first-child::after { content:"低於全院"; margin-left:8px; padding:1px 6px; border-radius:4px;
+        background:#fff4e5; color:var(--warn); font-size:12px; font-weight:400; }
+.unack { color:var(--warn); font-weight:700; }
+.ref-line { margin:12px 0 0; padding:8px 14px; background:#fff; border:1px dashed var(--line);
+        border-radius:6px; color:var(--muted); font-size:14px; }
+.rules { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px 20px; font-size:14px; }
+.rules li { margin:4px 0; }
+h3 { font-size:16px; margin:24px 0 8px; }
+.id-list { display:flex; flex-wrap:wrap; gap:8px; list-style:none; margin:0 0 8px; padding:0; }
+.id-list li { padding:4px 10px; background:#fff; border:1px solid var(--warn); border-radius:4px;
+        color:var(--warn); font-variant-numeric:tabular-nums; font-size:14px; }
+footer { margin-top:32px; color:var(--muted); font-size:12px; }
+figure.chart { margin:0 0 16px; padding:20px; background:#fff; border:1px solid var(--line); border-radius:8px; }
+.shift-chart { width:100%; height:auto; display:block; font-family:inherit; }
+.shift-chart .c-title { font-size:18px; font-weight:700; fill:var(--ink); }
+.shift-chart .c-sub { font-size:13px; fill:var(--muted); }
+.shift-chart .c-panel { font-size:14px; font-weight:600; fill:var(--ink); }
+.shift-chart .c-label { font-size:14px; fill:var(--ink); }
+.shift-chart .c-value { font-size:14px; font-weight:600; fill:var(--ink); font-variant-numeric:tabular-nums; }
+.shift-chart .c-axis { stroke:#9aa5b1; stroke-width:1; }
+.shift-chart .c-bar { fill:#9fb3c8; }
+.shift-chart .c-bar.worst { fill:var(--warn); }
+.shift-chart .c-hit { fill:transparent; }
+.shift-chart g:hover .c-hit { fill:#f0f4f8; }
+.month-alert { margin:0 0 12px; padding:10px 14px; background:#fffaf5; border-left:4px solid var(--warn);
+        border-radius:4px; font-size:15px; }
+.month-alert strong { color:var(--warn); }
+table.month-table td.drop { background:#fff4e5; color:var(--warn); font-weight:700; }
+.drop-tag { margin-left:8px; padding:1px 6px; border-radius:4px; background:var(--warn); color:#fff;
+        font-size:12px; font-weight:600; }
+.month-chart { width:100%; height:auto; display:block; font-family:inherit; }
+.month-chart .c-title { font-size:18px; font-weight:700; fill:var(--ink); }
+.month-chart .c-sub { font-size:13px; fill:var(--muted); }
+.month-chart .c-grid { stroke:var(--line); stroke-width:1; }
+.month-chart .c-tick { font-size:13px; fill:var(--muted); font-variant-numeric:tabular-nums; }
+.month-chart .c-axis-title { font-size:13px; fill:var(--muted); }
+.month-chart .c-label { font-size:13px; fill:var(--ink); }
+.month-chart .c-dot { stroke:#fff; stroke-width:2; }
+.month-chart .c-drop-ring { fill:none; stroke:var(--warn); stroke-width:2.5; }
+.month-chart .series:hover polyline { stroke-width:3.5; }
+@media (max-width:720px) { .cards { grid-template-columns:repeat(2,1fr); } td.rate { width:auto; } }
+</style>
+</head>
+<body>
+<main>
+<p class="kicker">危急值 15 分鐘內確認率</p>
+<h1>6B 15 分鐘內確認率僅 59.3%，落後全院 20.6 個百分點</h1>
+<p class="lede">全院 79.9%；其餘 7 個病房介於 79.4%–84.6%。另有 24 筆始終未確認，7A 最多（7 筆）。</p>
+<p class="meta">資料期間 2026-09-01 至 2026-11-30　｜　資料來源 data/critical_alerts.csv　｜　產生時間 2026-12-09 11:05</p>
+<span class="demo">虛構示範資料，非院內真實資料</span>
+
+<section class="cards">
+  <div class="card"><div class="label">已確認筆數（分母）</div><div class="value">1,476</div>
+    <div class="sub">總通報 1,500 筆（原始 1,500，排除 0）</div></div>
+  <div class="card"><div class="label">15 分鐘內確認</div><div class="value">1,180</div>
+    <div class="sub">逾時確認 296 筆</div></div>
+  <div class="card"><div class="label">全院 15 分鐘內確認率</div><div class="value">79.9%</div>
+    <div class="sub">1,180 / 1,476</div></div>
+  <div class="card alert"><div class="label">未確認（無確認時間）</div><div class="value">24</div>
+    <div class="sub">不計入分子分母，另列</div></div>
+</section>
+<p class="ref-line">註：若將未確認視為未達標，全院確認率為 <strong>78.7%</strong>（1,180 / 1,500）。</p>
+
+<h2>8 個病房中有 2 個低於全院，6B 最低</h2>
+<p class="meta">依確認率由低到高排列。長條中的黑線為全院確認率 79.9%。</p>
+<table>
+<thead><tr><th>病房</th><th>通報數</th><th>已確認</th><th>15 分鐘內確認</th><th>確認率</th><th>逾時確認</th><th>未確認</th></tr></thead>
+<tbody>
+<tr class="below"><td>6B</td><td>128</td><td>123</td><td>73</td><td class="rate"><div class="bar"><span>59.3%</span><span class="track"><span class="fill" style="width:59.3%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>50</td><td><span class="unack">5</span></td></tr>
+<tr class="below"><td>ICU</td><td>250</td><td>248</td><td>197</td><td class="rate"><div class="bar"><span>79.4%</span><span class="track"><span class="fill" style="width:79.4%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>51</td><td><span class="unack">2</span></td></tr>
+<tr><td>8A</td><td>143</td><td>140</td><td>112</td><td class="rate"><div class="bar"><span>80.0%</span><span class="track"><span class="fill" style="width:80.0%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>28</td><td><span class="unack">3</span></td></tr>
+<tr><td>5B</td><td>201</td><td>199</td><td>160</td><td class="rate"><div class="bar"><span>80.4%</span><span class="track"><span class="fill" style="width:80.4%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>39</td><td><span class="unack">2</span></td></tr>
+<tr><td>5A</td><td>214</td><td>213</td><td>174</td><td class="rate"><div class="bar"><span>81.7%</span><span class="track"><span class="fill" style="width:81.7%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>39</td><td><span class="unack">1</span></td></tr>
+<tr><td>7A</td><td>161</td><td>154</td><td>127</td><td class="rate"><div class="bar"><span>82.5%</span><span class="track"><span class="fill" style="width:82.5%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>27</td><td><span class="unack">7</span></td></tr>
+<tr><td>6A</td><td>202</td><td>198</td><td>167</td><td class="rate"><div class="bar"><span>84.3%</span><span class="track"><span class="fill" style="width:84.3%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>31</td><td><span class="unack">4</span></td></tr>
+<tr><td>急診</td><td>201</td><td>201</td><td>170</td><td class="rate"><div class="bar"><span>84.6%</span><span class="track"><span class="fill" style="width:84.6%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>31</td><td>0</td></tr>
+<tr class="total"><td>全院</td><td>1500</td><td>1476</td><td>1180</td><td class="rate"><div class="bar"><span>79.9%</span><span class="track"><span class="fill" style="width:79.9%"></span><span class="ref" style="left:79.9%" title="全院 79.9%"></span></span></div></td><td>296</td><td>24</td></tr>
+</tbody>
+</table>
+
+<h2>班別差異：三班 15 分鐘內確認率與確認時間中位數</h2>
+<figure class="chart">
+<svg class="shift-chart" viewBox="0 0 760 230" role="img" aria-labelledby="shift-chart-title" xmlns="http://www.w3.org/2000/svg">
+<text id="shift-chart-title" x="0" y="26" class="c-title">大夜班確認時效最差，白班確認率最高</text>
+<text x="0" y="52" class="c-sub">左右兩圖的班別順序相同；橘色為確認率最低的班。確認率的分母為已確認筆數，未確認不計入。</text>
+<text x="0" y="82" class="c-panel">15 分鐘內確認率（越高越好）</text>
+<line x1="64" y1="92" x2="64" y2="222" class="c-axis"/>
+<text x="390" y="82" class="c-panel">確認時間中位數（越短越好）</text>
+<line x1="454" y1="92" x2="454" y2="222" class="c-axis"/>
+<g><title>白班：15 分鐘內確認率 89.8%（441/491），中位數 7 分，未確認 9 筆</title><rect x="0" y="90" width="354" height="34" class="c-hit"/><text x="0" y="112.0" class="c-label">白班</text>
+<path d="M64.0,96.0 h193.6 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-193.6 z" class="c-bar"/>
+<text x="267.6" y="112.0" class="c-value">89.8%</text></g>
+<g><title>白班：15 分鐘內確認率 89.8%（441/491），中位數 7 分，未確認 9 筆</title><rect x="390" y="90" width="354" height="34" class="c-hit"/><text x="390" y="112.0" class="c-label">白班</text>
+<path d="M454.0,96.0 h98.7 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-98.7 z" class="c-bar"/>
+<text x="562.7" y="112.0" class="c-value">7 分</text></g>
+<g><title>小夜班：15 分鐘內確認率 88.5%（455/514），中位數 7 分，未確認 7 筆</title><rect x="0" y="140" width="354" height="34" class="c-hit"/><text x="0" y="162.0" class="c-label">小夜班</text>
+<path d="M64.0,146.0 h190.7 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-190.7 z" class="c-bar"/>
+<text x="264.7" y="162.0" class="c-value">88.5%</text></g>
+<g><title>小夜班：15 分鐘內確認率 88.5%（455/514），中位數 7 分，未確認 7 筆</title><rect x="390" y="140" width="354" height="34" class="c-hit"/><text x="390" y="162.0" class="c-label">小夜班</text>
+<path d="M454.0,146.0 h98.7 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-98.7 z" class="c-bar"/>
+<text x="562.7" y="162.0" class="c-value">7 分</text></g>
+<g><title>大夜班：15 分鐘內確認率 60.3%（284/471），中位數 13 分，未確認 8 筆</title><rect x="0" y="190" width="354" height="34" class="c-hit"/><text x="0" y="212.0" class="c-label">大夜班</text>
+<path d="M64.0,196.0 h128.7 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-128.7 z" class="c-bar worst"/>
+<text x="202.7" y="212.0" class="c-value">60.3%</text></g>
+<g><title>大夜班：15 分鐘內確認率 60.3%（284/471），中位數 13 分，未確認 8 筆</title><rect x="390" y="190" width="354" height="34" class="c-hit"/><text x="390" y="212.0" class="c-label">大夜班</text>
+<path d="M454.0,196.0 h186.7 a4,4 0 0 1 4,4 v14.0 a4,4 0 0 1 -4,4 h-186.7 z" class="c-bar worst"/>
+<text x="650.7" y="212.0" class="c-value">13 分</text></g>
+</svg>
+</figure>
+<table>
+<thead><tr><th>班別</th><th>通報數</th><th>已確認</th><th>15 分鐘內確認</th><th>15 分鐘內確認率</th><th>確認時間中位數</th><th>未確認</th></tr></thead>
+<tbody>
+<tr><td>白班</td><td>500</td><td>491</td><td>441</td><td>89.8%</td><td>7 分</td><td><span class="unack">9</span></td></tr>
+<tr><td>小夜班</td><td>521</td><td>514</td><td>455</td><td>88.5%</td><td>7 分</td><td><span class="unack">7</span></td></tr>
+<tr><td>大夜班</td><td>479</td><td>471</td><td>284</td><td>60.3%</td><td>13 分</td><td><span class="unack">8</span></td></tr>
+</tbody>
+</table>
+<p class="meta" style="margin-top:8px">標題以 15 分鐘內確認率為主要判斷依據；只有兩班確認率差異 &lt; 1% 且中位數相同時才寫「持平」。
+中位數只取已確認通報的確認分鐘數。</p>
+
+<h2>最需改善的病房×項目：6B×NA 確認率最低（54.5%）</h2>
+<p class="meta">依病房×項目分組，15 分鐘內確認率由低到高列出前 3 名。</p>
+<table>
+<thead><tr><th>名次</th><th>病房</th><th>項目</th><th>確認率</th><th>總筆數</th><th>15 分鐘內 / 已確認</th><th>未確認</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>6B</td><td>NA</td><td>54.5%</td><td>23</td><td>12 / 22</td><td><span class="unack">1</span></td></tr>
+<tr><td>2</td><td>6B</td><td>K</td><td>59.3%</td><td>27</td><td>16 / 27</td><td>0</td></tr>
+<tr><td>3</td><td>6B</td><td>GLU</td><td>61.5%</td><td>41</td><td>24 / 39</td><td><span class="unack">2</span></td></tr>
+</tbody>
+</table>
+<p class="ref-line">註：共有 4 組因筆數不足 15 筆未列入排名（門檻看總通報筆數，含未確認；確認率分母只算已確認）。</p>
+
+<h2>升級通報首通電話：全院中位數 22 分，大夜班最慢（25 分）</h2>
+<p class="meta">資料來源 data/alert_calls.csv，以 alert_id 對應通報。只看升級通報（escalated=Y）；
+首通電話為時間最早的一通有效電話，不論接通或未接，計算距通報的分鐘數。</p>
+
+<h3>電話紀錄清理</h3>
+<p class="meta">原始 502 筆，排除 15 筆，以 487 筆有效電話計算。</p>
+<table class="clean">
+<thead><tr><th>排除原因</th><th>筆數</th><th>處理方式</th></tr></thead>
+<tbody>
+<tr><td>重複的電話編號（call_id）</td><td><span class="unack">6</span></td><td>保留第一筆，其餘排除</td></tr>
+<tr><td>通話時間空白或格式錯誤</td><td><span>0</span></td><td>無法計算時間差，排除</td></tr>
+<tr><td>找不到對應通報之電話紀錄</td><td><span class="unack">5</span></td><td>資料不一致，無法串接，排除</td></tr>
+<tr><td>電話早於通報時間</td><td><span class="unack">4</span></td><td>無效紀錄，排除</td></tr>
+<tr class="total"><td>有效電話</td><td>487</td><td>用於首通電話計算</td></tr>
+</tbody>
+</table>
+
+<h3>首通電話距通報分鐘數（中位數）</h3>
+<table>
+<thead><tr><th>班別</th><th>有有效電話的升級通報</th><th>首通電話中位數</th></tr></thead>
+<tbody>
+<tr class="total"><td>全院</td><td>287</td><td>22 分</td></tr>
+<tr><td>白班</td><td>46</td><td>18 分</td></tr>
+<tr><td>小夜班</td><td>59</td><td>18 分</td></tr>
+<tr><td>大夜班</td><td>182</td><td>25 分</td></tr>
+</tbody>
+</table>
+
+<h3>有升級卻無有效電話紀錄：9 筆（供單位追查）</h3>
+<ul class="id-list"><li>CA00016</li><li>CA00241</li><li>CA00369</li><li>CA00372</li><li>CA00600</li><li>CA00661</li><li>CA00722</li><li>CA01088</li><li>CA01100</li></ul>
+<p class="meta">包含完全沒有電話紀錄，以及只有無效電話（早於通報時間）的通報。</p>
+
+<h2>月趨勢示警：5 個單位確認率較前月下降 ≥ 5 個百分點，6B 10 月降幅最大（−13.6 點）</h2>
+<p class="month-alert">示警單位：10 月 <strong>6B</strong>（67.4% → 53.8%，下降 13.6 個百分點）、<strong>7A</strong>（88.9% → 81.8%，下降 7.1 個百分點）、<strong>急診</strong>（90.2% → 81.8%，下降 8.3 個百分點）；11 月 <strong>5B</strong>（85.5% → 76.9%，下降 8.6 個百分點）、<strong>6A</strong>（88.5% → 83.1%，下降 5.4 個百分點）。</p>
+<figure class="chart">
+<svg class="month-chart" viewBox="0 0 760 380" role="img" aria-labelledby="month-chart-title" xmlns="http://www.w3.org/2000/svg">
+<text id="month-chart-title" x="0" y="22" class="c-title">各單位 15 分鐘內確認率月趨勢</text>
+<text x="0" y="42" class="c-sub">橘色外圈 = 較前月下降 ≥ 5 個百分點。分母為已確認筆數。</text>
+<line x1="64" y1="332.0" x2="650" y2="332.0" class="c-grid"/>
+<text x="56" y="336.0" class="c-tick" text-anchor="end">50%</text>
+<line x1="64" y1="276.8" x2="650" y2="276.8" class="c-grid"/>
+<text x="56" y="280.8" class="c-tick" text-anchor="end">60%</text>
+<line x1="64" y1="221.6" x2="650" y2="221.6" class="c-grid"/>
+<text x="56" y="225.6" class="c-tick" text-anchor="end">70%</text>
+<line x1="64" y1="166.4" x2="650" y2="166.4" class="c-grid"/>
+<text x="56" y="170.4" class="c-tick" text-anchor="end">80%</text>
+<line x1="64" y1="111.2" x2="650" y2="111.2" class="c-grid"/>
+<text x="56" y="115.2" class="c-tick" text-anchor="end">90%</text>
+<line x1="64" y1="56.0" x2="650" y2="56.0" class="c-grid"/>
+<text x="56" y="60.0" class="c-tick" text-anchor="end">100%</text>
+<text x="14" y="194.0" class="c-axis-title" text-anchor="middle" transform="rotate(-90 14 194.0)">確認率</text>
+<text x="64.0" y="356" class="c-tick" text-anchor="middle">9 月</text>
+<text x="357.0" y="356" class="c-tick" text-anchor="middle">10 月</text>
+<text x="650.0" y="356" class="c-tick" text-anchor="middle">11 月</text>
+<g class="series"><polyline points="64.0,166.4 357.0,145.3 650.0,158.5" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="166.4" r="4.5" fill="#257de0" class="c-dot"><title>5A 9 月：80.0%（60/75）</title></circle>
+<circle cx="357.0" cy="145.3" r="4.5" fill="#257de0" class="c-dot"><title>5A 10 月：83.8%（57/68）</title></circle>
+<circle cx="650.0" cy="158.5" r="4.5" fill="#257de0" class="c-dot"><title>5A 11 月：81.4%（57/70）</title></circle>
+</g>
+<g class="series"><polyline points="64.0,174.9 357.0,136.0 650.0,183.4" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="174.9" r="4.5" fill="#f47230" class="c-dot"><title>5B 9 月：78.5%（51/65）</title></circle>
+<circle cx="357.0" cy="136.0" r="4.5" fill="#f47230" class="c-dot"><title>5B 10 月：85.5%（59/69）</title></circle>
+<circle cx="650.0" cy="183.4" r="9" class="c-drop-ring"/>
+<circle cx="650.0" cy="183.4" r="4.5" fill="#f47230" class="c-dot"><title>5B 11 月：76.9%（50/65），較前月下降 ≥ 5 個百分點</title></circle>
+</g>
+<g class="series"><polyline points="64.0,155.7 357.0,119.3 650.0,149.4" fill="none" stroke="#00b894" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="155.7" r="4.5" fill="#00b894" class="c-dot"><title>6A 9 月：81.9%（59/72）</title></circle>
+<circle cx="357.0" cy="119.3" r="4.5" fill="#00b894" class="c-dot"><title>6A 10 月：88.5%（54/61）</title></circle>
+<circle cx="650.0" cy="149.4" r="9" class="c-drop-ring"/>
+<circle cx="650.0" cy="149.4" r="4.5" fill="#00b894" class="c-dot"><title>6A 11 月：83.1%（54/65），較前月下降 ≥ 5 個百分點</title></circle>
+</g>
+<g class="series"><polyline points="64.0,235.7 357.0,310.8 650.0,298.3" fill="none" stroke="#f2a600" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="235.7" r="4.5" fill="#f2a600" class="c-dot"><title>6B 9 月：67.4%（29/43）</title></circle>
+<circle cx="357.0" cy="310.8" r="9" class="c-drop-ring"/>
+<circle cx="357.0" cy="310.8" r="4.5" fill="#f2a600" class="c-dot"><title>6B 10 月：53.8%（21/39），較前月下降 ≥ 5 個百分點</title></circle>
+<circle cx="650.0" cy="298.3" r="4.5" fill="#f2a600" class="c-dot"><title>6B 11 月：56.1%（23/41）</title></circle>
+</g>
+<g class="series"><polyline points="64.0,117.3 357.0,156.4 650.0,178.7" fill="none" stroke="#ee7fac" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="117.3" r="4.5" fill="#ee7fac" class="c-dot"><title>7A 9 月：88.9%（40/45）</title></circle>
+<circle cx="357.0" cy="156.4" r="9" class="c-drop-ring"/>
+<circle cx="357.0" cy="156.4" r="4.5" fill="#ee7fac" class="c-dot"><title>7A 10 月：81.8%（45/55），較前月下降 ≥ 5 個百分點</title></circle>
+<circle cx="650.0" cy="178.7" r="4.5" fill="#ee7fac" class="c-dot"><title>7A 11 月：77.8%（42/54）</title></circle>
+</g>
+<g class="series"><polyline points="64.0,188.5 357.0,143.8 650.0,164.0" fill="none" stroke="#008a17" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="188.5" r="4.5" fill="#008a17" class="c-dot"><title>8A 9 月：76.0%（38/50）</title></circle>
+<circle cx="357.0" cy="143.8" r="4.5" fill="#008a17" class="c-dot"><title>8A 10 月：84.1%（37/44）</title></circle>
+<circle cx="650.0" cy="164.0" r="4.5" fill="#008a17" class="c-dot"><title>8A 11 月：80.4%（37/46）</title></circle>
+</g>
+<g class="series"><polyline points="64.0,194.0 357.0,154.6 650.0,157.7" fill="none" stroke="#6a4ce2" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="194.0" r="4.5" fill="#6a4ce2" class="c-dot"><title>ICU 9 月：75.0%（66/88）</title></circle>
+<circle cx="357.0" cy="154.6" r="4.5" fill="#6a4ce2" class="c-dot"><title>ICU 10 月：82.1%（69/84）</title></circle>
+<circle cx="650.0" cy="157.7" r="4.5" fill="#6a4ce2" class="c-dot"><title>ICU 11 月：81.6%（62/76）</title></circle>
+</g>
+<g class="series"><polyline points="64.0,110.3 357.0,156.4 650.0,153.0" fill="none" stroke="#ec4647" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="64.0" cy="110.3" r="4.5" fill="#ec4647" class="c-dot"><title>急診 9 月：90.2%（55/61）</title></circle>
+<circle cx="357.0" cy="156.4" r="9" class="c-drop-ring"/>
+<circle cx="357.0" cy="156.4" r="4.5" fill="#ec4647" class="c-dot"><title>急診 10 月：81.8%（54/66），較前月下降 ≥ 5 個百分點</title></circle>
+<circle cx="650.0" cy="153.0" r="4.5" fill="#ec4647" class="c-dot"><title>急診 11 月：82.4%（61/74）</title></circle>
+</g>
+<line x1="660.0" y1="149.4" x2="672.0" y2="149.4" stroke="#00b894" stroke-width="2"/>
+<text x="677.0" y="153.4" class="c-label">6A</text>
+<line x1="660.0" y1="164.4" x2="672.0" y2="164.4" stroke="#ec4647" stroke-width="2"/>
+<text x="677.0" y="168.4" class="c-label">急診</text>
+<line x1="660.0" y1="179.4" x2="672.0" y2="179.4" stroke="#6a4ce2" stroke-width="2"/>
+<text x="677.0" y="183.4" class="c-label">ICU</text>
+<line x1="660.0" y1="194.4" x2="672.0" y2="194.4" stroke="#257de0" stroke-width="2"/>
+<text x="677.0" y="198.4" class="c-label">5A</text>
+<line x1="660.0" y1="209.4" x2="672.0" y2="209.4" stroke="#008a17" stroke-width="2"/>
+<text x="677.0" y="213.4" class="c-label">8A</text>
+<line x1="660.0" y1="224.4" x2="672.0" y2="224.4" stroke="#ee7fac" stroke-width="2"/>
+<text x="677.0" y="228.4" class="c-label">7A</text>
+<line x1="660.0" y1="239.4" x2="672.0" y2="239.4" stroke="#f47230" stroke-width="2"/>
+<text x="677.0" y="243.4" class="c-label">5B</text>
+<line x1="660.0" y1="298.3" x2="672.0" y2="298.3" stroke="#f2a600" stroke-width="2"/>
+<text x="677.0" y="302.3" class="c-label">6B</text>
+</svg>
+</figure>
+<table class="month-table">
+<thead><tr><th>單位</th><th>9 月</th><th>10 月</th><th>11 月</th></tr></thead>
+<tbody>
+<tr><td>5A</td><td>80.0%</td><td>83.8%</td><td>81.4%</td></tr>
+<tr><td>5B</td><td>78.5%</td><td>85.5%</td><td class="drop" title="較前月 85.5% 下降">76.9%<span class="drop-tag">▼ 8.6 點</span></td></tr>
+<tr><td>6A</td><td>81.9%</td><td>88.5%</td><td class="drop" title="較前月 88.5% 下降">83.1%<span class="drop-tag">▼ 5.4 點</span></td></tr>
+<tr><td>6B</td><td>67.4%</td><td class="drop" title="較前月 67.4% 下降">53.8%<span class="drop-tag">▼ 13.6 點</span></td><td>56.1%</td></tr>
+<tr><td>7A</td><td>88.9%</td><td class="drop" title="較前月 88.9% 下降">81.8%<span class="drop-tag">▼ 7.1 點</span></td><td>77.8%</td></tr>
+<tr><td>8A</td><td>76.0%</td><td>84.1%</td><td>80.4%</td></tr>
+<tr><td>ICU</td><td>75.0%</td><td>82.1%</td><td>81.6%</td></tr>
+<tr><td>急診</td><td>90.2%</td><td class="drop" title="較前月 90.2% 下降">81.8%<span class="drop-tag">▼ 8.3 點</span></td><td>82.4%</td></tr>
+</tbody>
+</table>
+<p class="meta" style="margin-top:8px">月份依通報時間（reported_at）歸屬；確認率口徑同全院（≤ 15 分鐘達標，分母排除未確認）。
+橘底格為較前月下降 ≥ 5 個百分點（含剛好 5 點）；第一個月沒有前月可比，不示警。</p>
+
+<h2>資料清理紀錄</h2>
+<p class="meta">原始 1,500 筆經檢查沒有異常資料，1,500 筆全數納入計算。</p>
+<table class="clean">
+<thead><tr><th>項目</th><th>筆數</th><th>處理方式</th></tr></thead>
+<tbody>
+<tr><td>原始資料</td><td>1,500</td><td>data/critical_alerts.csv 全部列數</td></tr>
+<tr><td>重複的通報編號（alert_id）</td><td><span>0</span></td><td>保留第一次出現的那筆，其餘排除</td></tr>
+<tr><td>通報時間空白或格式錯誤</td><td><span>0</span></td><td>無法計算時間差，排除</td></tr>
+<tr><td>確認時間早於通報時間</td><td><span>0</span></td><td>時間邏輯錯誤，排除</td></tr>
+<tr class="total"><td>納入計算</td><td>1,500</td><td>其中已確認的通報為確認率的分母，未確認另列</td></tr>
+</tbody>
+</table>
+
+<h2>計算規則</h2>
+<ul class="rules">
+  <li>確認率 = 15 分鐘內確認筆數 ÷ <strong>已確認筆數</strong>（清理後的資料，見上方資料清理紀錄）。</li>
+  <li>「15 分鐘內」指 reported_at 至 acknowledged_at ≤ 15 分鐘（<strong>含剛好 15 分鐘</strong>）。時間記錄到分鐘。</li>
+  <li>acknowledged_at 為空值視為<strong>未確認</strong>：<strong>不計入分子與分母</strong>，單獨列出筆數。</li>
+  <li>參考值「若將未確認視為未達標」= 15 分鐘內確認筆數 ÷ 總通報筆數，只列全院、只供對照，不是本報告的主指標。</li>
+  <li>逾時確認 = 有確認時間但超過 15 分鐘。每列「15 分鐘內確認 + 逾時確認 = 已確認」，「已確認 + 未確認 = 通報數」。</li>
+</ul>
+
+<footer>D4 危急值通報時效分析｜US-1 15 分鐘內確認率｜US-2 班別差異｜US-3 最需改善的病房×項目｜US-4 升級電話追蹤｜US-5 月趨勢示警</footer>
+</main>
+</body>
+</html>
